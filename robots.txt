@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /voice-admin/
 Sitemap: https://jobs.nextstep4u.in/sitemap.xml

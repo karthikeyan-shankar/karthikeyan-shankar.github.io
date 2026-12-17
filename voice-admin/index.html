@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Notes to review | Nextstep4u Jobs</title>
+<link rel="icon" href="/assets/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--room:#E9EEF5;--card:#F7F9FC;--tile:#fff;--fg:#0B1B3A;--muted:#5A6B85;--faint:#8A97AB;--edge:rgba(11,27,58,.06);--accent:#0265E0;--teal:#008F76;--red:#D4380D;--sp:cubic-bezier(.32,.72,0,1)}
+@media(prefers-color-scheme:dark){:root{--room:#0A0D12;--card:#161B24;--tile:#1C222D;--fg:#EEF2F8;--muted:#9AA6B8;--faint:#7D8899;--edge:rgba(255,255,255,.07);--accent:#1C7BFF;--teal:#3FD9B8;--red:#FF7A59}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Outfit,system-ui,sans-serif;background:var(--room);color:var(--fg);-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+h1{margin:0 0 4px;font-size:32px;font-weight:800;letter-spacing:-.02em}
+.lead{margin:0 0 20px;color:var(--muted)}
+.card{background:var(--card);border-radius:26px;box-shadow:0 0 0 1px var(--edge),0 18px 30px -22px rgba(0,0,0,.25);padding:20px}
+input{width:100%;border:0;border-radius:14px;background:var(--tile);color:var(--fg);font:inherit;font-size:16px;padding:13px 15px;box-shadow:0 0 0 1px var(--edge);outline:none}
+input:focus{box-shadow:0 0 0 2px var(--accent)}
+button{font:inherit;cursor:pointer;border:0;border-radius:20px;height:42px;padding:0 18px;font-weight:700;transition:transform .35s var(--sp)}
+button:active{transform:scale(.95)}
+.go{background:var(--accent);color:#fff}
+.ok{background:var(--teal);color:#fff}
+.no{background:var(--tile);color:var(--red);box-shadow:0 0 0 1px var(--edge)}
+.row{display:flex;gap:10px;align-items:center}
+.tabs{display:flex;gap:6px;margin:18px 0 14px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--muted);box-shadow:0 0 0 1px var(--edge)}
+.tabs button[aria-pressed=true]{background:var(--fg);color:var(--room)}
+.item{margin-bottom:12px;transition:opacity .35s ease,transform .45s var(--sp)}
+.item.out{opacity:0;transform:translateX(30px) scale(.98)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:8px}
+.meta b{color:var(--fg)}
+.pill{padding:2px 9px;border-radius:10px;background:var(--tile);box-shadow:0 0 0 1px var(--edge);font-weight:600}
+.text{margin:0 0 14px;font-size:16px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.msg{color:var(--muted);text-align:center;padding:30px 0}
+.err{color:var(--red);font-weight:600;margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Notes to review</h1>
+<p class="lead">Nothing shows on the site until you approve it. Hide anything asking people to pay, or sharing contact details.</p>
+<form class="card row" id="login"><input type="password" id="key" placeholder="Review key" autocomplete="current-password" aria-label="Review key"><button class="go">Open</button></form>
+<p class="err" id="err"></p>
+<div id="app" hidden>
+<div class="tabs" id="tabs"><button data-s="pending" aria-pressed="true">Waiting</button><button data-s="approved" aria-pressed="false">On the site</button><button data-s="rejected" aria-pressed="false">Hidden</button></div>
+<div id="list"></div>
+</div>
+</div>
+<script>
+(function () {
+  var key = sessionStorage.getItem('nsj-voice-key') || '', status = 'pending';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var LABEL = { job: 'Got a job', interview: 'Interview', feedback: 'Feedback', issue: 'Something wrong' };
+  function api(method, body) {
+    return fetch('/api/voice/admin' + (method === 'GET' ? '?status=' + status : ''), {
+      method: method, headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Error ' + r.status); return d; }); });
+  }
+  function load() {
+    $('err').textContent = '';
+    api('GET').then(function (d) {
+      sessionStorage.setItem('nsj-voice-key', key);
+      $('login').hidden = true; $('app').hidden = false;
+      var c = d.counts || {};
+      [].forEach.call($('tabs').children, function (b) {
+        b.textContent = { pending: 'Waiting', approved: 'On the site', rejected: 'Hidden' }[b.dataset.s] + ' (' + (c[b.dataset.s] || 0) + ')';
+      });
+      $('list').innerHTML = d.items.length ? d.items.map(function (it) {
+        var acts = status === 'approved' ? '<button class="no" data-a="hide">Hide</button>'
+          : status === 'rejected' ? '<button class="ok" data-a="approve">Show on site</button>'
+          : '<button class="ok" data-a="approve">Approve</button><button class="no" data-a="reject">Hide</button>';
+        return '<div class="card item" data-id="' + it.id + '"><div class="meta"><span class="pill">' + esc(LABEL[it.kind] || it.kind) + '</span><b>' + esc(it.name || 'No name') + '</b>' +
+          (it.city ? '<span>' + esc(it.city) + '</span>' : '') + (it.company ? '<span>· ' + esc(it.company) + '</span>' : '') +
+          (it.rating ? '<span>· ' + it.rating + '★</span>' : '') + '<span>· ' + esc(new Date(it.at).toLocaleString('en-IN')) + '</span></div>' +
+          '<p class="text">' + esc(it.body) + '</p><div class="row">' + acts + '</div></div>';
+      }).join('') : '<p class="msg">Nothing here.</p>';
+    }).catch(function (e) { $('err').textContent = e.message; $('login').hidden = false; $('app').hidden = true; });
+  }
+  $('login').addEventListener('submit', function (e) { e.preventDefault(); key = $('key').value.trim(); load(); });
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-s]'); if (!b) return;
+    status = b.dataset.s;
+    [].forEach.call($('tabs').children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    load();
+  });
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    var card = b.closest('[data-id]'); b.disabled = true;
+    api('POST', { id: +card.dataset.id, action: b.dataset.a }).then(function () {
+      card.classList.add('out'); setTimeout(load, 380);
+    }).catch(function (x) { b.disabled = false; $('err').textContent = x.message; });
+  });
+  if (key) load();
+})();
+</script>
+</body>
+</html>
