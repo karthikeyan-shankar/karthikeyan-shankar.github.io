@@ -33,7 +33,7 @@
       : '<span class="dz-apply find">Search ' + esc(ref || j.role) + ' on the ' + esc(j.co) + ' careers site</span>';
     return '<button type="button" class="dz-x" data-dz-close aria-label="Close">' + X + '</button>' +
       '<div class="dz-head"><span class="dz-logo">' + logo + '</span><div><span class="bx-mono">' + esc(j.co) + (city(j) ? ' · ' + esc(city(j)) : '') + '</span><h3 class="dz-role">' + esc(j.role) + '</h3></div></div>' +
-      '<div class="dz-chips"><span class="dz-chip ' + kc + '"><i></i>' + esc(j.kind) + '</span><span class="dz-chip g">Posted ' + esc(j.date) + '</span></div>' +
+      '<div class="dz-chips"><span class="dz-chip ' + kc + '"><i></i>' + esc(j.kind) + '</span>' + (j.batch ? '<span class="dz-chip" style="background:rgba(249,185,6,.16);color:#9A6B00">' + esc(j.batch) + ' batch</span>' : '') + '<span class="dz-chip g">Posted ' + esc(j.date) + '</span></div>' +
       '<div class="dz-facts">' +
         (j.about ? '<div class="dz-fact"><small>About</small><b>' + esc(j.about) + '</b></div>' : '') +
         '<div class="dz-fact"><small>Location</small><b>' + esc(j.place || 'Not listed') + '</b></div>' +
