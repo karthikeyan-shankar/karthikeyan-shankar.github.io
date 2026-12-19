@@ -1,0 +1,36 @@
+# jobs.nextstep4u.in: the website and its notes, in a container of their own.
+# Installed to /opt/nextstep4u-jobs by setup.sh and run from there, never from
+# the clone. Nothing here can reach either database: its own network, and the
+# databases listen on the host's loopback only.
+name: nextstep4u-jobs
+
+services:
+  web:
+    container_name: jobs-web
+    image: node:24.12.0-alpine
+    restart: unless-stopped
+    init: true
+    user: "${JOBS_UID}:${JOBS_GID}"
+    command: ["node", "/app/vps/server.mjs"]
+    env_file: /etc/nextstep4u-jobs/voice.env
+    # Loopback only; Caddy is the front door.
+    ports: ["127.0.0.1:${JOBS_PORT:-3200}:3200"]
+    volumes:
+      - /opt/nextstep4u-jobs/app:/app:ro
+      - /srv/nextstep4u-jobs/site:/site:ro
+      - /var/lib/nextstep4u-jobs:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3200/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

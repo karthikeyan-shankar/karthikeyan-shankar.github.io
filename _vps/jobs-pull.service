@@ -1,0 +1,19 @@
+[Unit]
+Description=jobs.nextstep4u.in: fetch the latest website files
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jobs-site
+Group=jobs-site
+# Exactly what is on main. The clone holds no work of its own, so a rewritten
+# history on GitHub cannot leave it stuck the way a plain pull would.
+ExecStart=/usr/bin/git -C /srv/nextstep4u-jobs/site fetch -q --no-tags --depth 1 origin main
+ExecStart=/usr/bin/git -C /srv/nextstep4u-jobs/site reset -q --hard FETCH_HEAD
+TimeoutStartSec=55
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/srv/nextstep4u-jobs/site

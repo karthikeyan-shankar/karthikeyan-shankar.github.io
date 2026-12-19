@@ -1,0 +1,10 @@
+[Unit]
+Description=jobs.nextstep4u.in: check for new website files every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
