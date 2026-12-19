@@ -11,7 +11,7 @@
 #   /etc/nextstep4u-jobs            voice.env (the review key) and the backup of
 #                                   the Caddy site file
 #   /var/lib/nextstep4u-jobs        the visitors' notes, with 14 daily copies
-#   the user jobs-site, the container jobs-web (127.0.0.1:3200), and the timer
+#   the user jobs-site, the container jobs-web (127.0.0.1:3610), and the timer
 #   nextstep4u-jobs-pull
 # What it replaces: the jobs.nextstep4u.in Caddy site file, after a backup. If
 # the new one fails any check, the old one goes back and Caddy is reloaded.
@@ -28,9 +28,13 @@ main() {
   local HOST=jobs.nextstep4u.in MAIN=nextstep4u.in
   local SITES=/etc/nextstep4u/caddy-sites CADDYFILE=/etc/nextstep4u/runtime/caddy/Caddyfile
   CADDY=${CADDY:-nextstep4u-caddy-1}
-  local APP=${APP_UPSTREAM:-127.0.0.1:3100} PORT=${JOBS_PORT:-3200}
+  local APP=${APP_UPSTREAM:-127.0.0.1:3100}
   local SRV=/srv/nextstep4u-jobs OPT=/opt/nextstep4u-jobs ETC=/etc/nextstep4u-jobs DATA=/var/lib/nextstep4u-jobs
   local UNIT=nextstep4u-jobs-pull
+  # The port chosen at the first install is kept on every later run.
+  local saved_port PORT
+  saved_port=$(sed -n 's/^JOBS_PORT=//p' "$OPT/.env" 2>/dev/null || true)
+  PORT=${JOBS_PORT:-${saved_port:-3610}}
   local here mode=${1:-install}
   here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 
@@ -70,7 +74,7 @@ main() {
 
   local running
   running=$(docker inspect -f '{{.State.Running}}' jobs-web 2>/dev/null || true)
-  if [ "$running" != true ] && (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then die "port $PORT is already used. Set JOBS_PORT=<free port>."; fi
+  if ! { [ "$running" = true ] && [ "$PORT" = "$saved_port" ]; } && (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then die "port $PORT is already used. Set JOBS_PORT=<free port>."; fi
   git ls-remote --exit-code "$REPO" refs/heads/main >/dev/null || die "cannot read $REPO."
   for c in app/vps/server.mjs app/package.json app/lib/voice.js app/functions/api/voice/index.js compose.yml jobs-pull.service jobs-pull.timer; do
     [ -f "$here/$c" ] || die "$here/$c is missing: run this from the _vps folder of the site's repository."

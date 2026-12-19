@@ -14,7 +14,7 @@ services:
     command: ["node", "/app/vps/server.mjs"]
     env_file: /etc/nextstep4u-jobs/voice.env
     # Loopback only; Caddy is the front door.
-    ports: ["127.0.0.1:${JOBS_PORT:-3200}:3200"]
+    ports: ["127.0.0.1:${JOBS_PORT:-3610}:3200"]
     volumes:
       - /opt/nextstep4u-jobs/app:/app:ro
       - /srv/nextstep4u-jobs/site:/site:ro
