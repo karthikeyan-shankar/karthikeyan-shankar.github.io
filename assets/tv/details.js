@@ -42,8 +42,9 @@
       (j.who ? '<div class="dz-who"><small>Who can apply</small><p>' + esc(j.who) + '</p>' + (j.note ? '<p>' + esc(j.note) + '</p>' : '') + '</div>' : '') +
       '<div class="dz-acts">' + apply + '<div class="dz-sub">' +
         (j.video ? '<a href="' + esc(j.video) + '" target="_blank" rel="noopener">' + PLAY + ' Our video</a>' : '') +
+        (j.reel ? '<a href="' + esc(j.reel) + '" target="_blank" rel="noopener">' + PLAY + ' Our Reel</a>' : '') +
         '<button type="button" data-dz-share>' + SHARE + ' Share</button></div></div>' +
-      '<p class="dz-trust">' + CHECK + '<span>Checked by hand on ' + esc(j.link ? site(j) : 'the company careers site') + '. You apply on the company\'s own page. Never pay anyone to apply.</span></p>';
+      '<p class="dz-trust">' + CHECK + '<span>' + (/naukri\.com/.test(j.link || '') ? 'Listed on Naukri. You apply on Naukri' : 'Checked by hand on ' + esc(j.link ? site(j) : 'the company careers site') + '. You apply on the company\'s own page') + '. Never pay anyone to apply.</span></p>';
   }
 
   /* A spring as a CSS easing curve (response = seconds per swing, damping < 1 bounces). */
